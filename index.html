@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>PROJET_INGENIEUR_2030</title>
+    <style>
+        :root { 
+            --f1-red: #e10600; 
+            --dark-bg: #0f0f13; 
+            --glass-bg: rgba(25, 25, 32, 0.9);
+            --text-light: #ffffff; 
+            --accent-blue: #00d4ff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', monospace; }
+
+        body {
+            background-color: var(--dark-bg);
+            /* Engineering Grid */
+            background-image: radial-gradient(#222 1px, transparent 1px);
+            background-size: 30px 30px;
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+        }
+
+        .header { 
+            width: 100%; max-width: 800px; padding: 20px; 
+            background: var(--glass-bg); border: 2px solid var(--f1-red);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        h1 { font-size: 1.5rem; letter-spacing: 2px; }
+        .decor-line { color: var(--f1-red); font-size: 0.8rem; margin: 5px 0; }
+
+        .leaderboard { width: 100%; max-width: 800px; margin-top: 20px; }
+
+        .driver-row { 
+            background: var(--glass-bg); margin-bottom: 10px; padding: 15px;
+            border-left: 5px solid var(--accent-blue);
+            display: flex; align-items: center;
+        }
+
+        .symbol-box { font-size: 1.2rem; margin-right: 15px; }
+
+        /* Admin specific elements */
+        .admin-only { display: none; cursor: pointer; color: var(--f1-red); margin-left: 15px; font-weight: bold; }
+        body.admin-mode .admin-only { display: block; }
+        
+        .admin-panel { 
+            display: none; width: 100%; max-width: 800px; padding: 20px; 
+            background: rgba(0,0,0,0.8); border: 2px dashed var(--accent-blue); margin-top: 30px;
+        }
+        body.admin-mode .admin-panel { display: block; }
+
+        input { padding: 10px; background: #000; border: 1px solid #444; color: white; width: 100%; margin-bottom: 10px; }
+        .btn { background: var(--f1-red); color: white; border: none; padding: 10px; cursor: pointer; width: 100%; font-weight: bold; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.95); justify-content: center; align-items: center; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div>
+            <h1>[PROJET_INGENIEUR_2030]</h1>
+            <div class="decor-line">🏎️🏁 ⚙️_STATUS: ACTIVE | VENDREDI 25 06 2026</div>
+        </div>
+        <div onclick="toggleAdmin()" style="cursor:pointer; font-size: 1.5rem;">🔒</div>
+    </div>
+
+    <div style="width:100%; max-width:800px; margin: 20px 0; border: 1px solid #444; padding: 15px; font-size: 0.8rem; background:rgba(255,255,255,0.05)">
+        📐 RULES: NAVIGATE_PLATFORM ⚡ | AVOID_OBSTACLES 🚫 | MAX_SCORE_WINS 🏆
+    </div>
+
+    <div class="leaderboard" id="leaderboard"></div>
+
+    <div class="admin-panel" id="adminPanel">
+        <h2>🔧 ADMIN_CONSOLE 🔧</h2>
+        <input type="text" id="driverName" placeholder="TEAM_NAME">
+        <input type="number" id="driverPoints" placeholder="SCORE">
+        <button class="btn" onclick="addOrUpdateDriver()">PUSH_DATA 💾</button>
+        <button class="btn" style="background:#555; margin-top:5px;" onclick="showPrize()">SHOW_PRIZE 🎁</button>
+    </div>
+
+    <div id="trophyModal" class="modal" onclick="closeModal()">
+        <div style="text-align:center; color:gold; font-size: 3rem;">
+            🏆<br>GRAND PRIX FINALE<br>⚡ ⚙️ 🏎️ 🏁
+        </div>
+    </div>
+
+    <script>
+        let drivers = JSON.parse(localStorage.getItem('projet_standings_v3')) || [];
+        
+        function saveAndRender() {
+            drivers.sort((a, b) => b.points - a.points);
+            localStorage.setItem('projet_standings_v3', JSON.stringify(drivers));
+            const board = document.getElementById('leaderboard');
+            board.innerHTML = '';
+            drivers.forEach((d, i) => {
+                board.innerHTML += `
+                    <div class="driver-row">
+                        <div class="symbol-box">🏎️ #${i+1}</div>
+                        <div style="flex-grow:1;">[TEAM]: ${d.name}</div>
+                        <div style="color:var(--accent-blue)">⚡ ${d.points} pts</div>
+                        <div class="admin-only" onclick="deleteDriver(${d.id})" title="SUPPRIMER">❌</div>
+                    </div>`;
+            });
+        }
+
+        function toggleAdmin() {
+            if (prompt("Enter Auth Key:") === 'paddock') {
+                document.body.classList.toggle('admin-mode');
+            }
+        }
+
+        function addOrUpdateDriver() {
+            const name = document.getElementById('driverName').value;
+            const points = parseInt(document.getElementById('driverPoints').value);
+            if(name && !isNaN(points)) {
+                drivers.push({id: Date.now(), name, points});
+                saveAndRender();
+            }
+        }
+
+        function deleteDriver(id) {
+            if(confirm("Confirmer la suppression de cette équipe ?")) {
+                drivers = drivers.filter(d => d.id !== id);
+                saveAndRender();
+            }
+        }
+
+        function showPrize() { document.getElementById('trophyModal').style.display = 'flex'; }
+        function closeModal() { document.getElementById('trophyModal').style.display = 'none'; }
+
+        saveAndRender();
+    </script>
+</body>
+</html>
